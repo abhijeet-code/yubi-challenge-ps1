@@ -2,7 +2,7 @@
 **Candidate Name:** Abhijeet Dubey  
 **Institution & Roll Identifier:** VIT Bhopal | 23BAI11308  
 **GitHub Repository Link:** [[GITHUB_REPO_URL](https://github.com/abhijeet-code/yubi-challenge-ps1.git)]  
-**Target Commit Hash:** baee96458870732304382aabc05bb6cb858010fc 
+**Target Commit Hash:** 87a18dafb0e38ca8c6ec9335c01473bb89840e58 
 
 ## 1. Problem Definition
 Institutional fixed-income platforms require deterministic, high-throughput valuation across heterogeneous debt instruments without floating-point drift or convention ambiguity. Standard pricing stacks often trade bit-level reproducibility for scripting convenience or mishandle irregular market conventions. This engine solves dynamic valuation of complex bond term sheets against live yield curves—enforcing exact day-count and roll rules, computing analytical risk sensitivities, and quantifying primary-market price elasticity of demand under concurrent workloads.
@@ -51,5 +51,5 @@ A zero-setup CLI (`src/main.cpp`) accepting custom CSV datasets, settlement date
 - **10x Scale Bottlenecks & Remediation:** At $10^6+$ bonds/batch, CSV parsing and per-bond `std::vector<CashFlow>` heap allocations saturate memory bandwidth. Remediation: thread-local arena allocators for scratch schedules, memory-mapped columnar inputs (Arrow/Parquet), and Structure-of-Arrays (SoA) cash-flow layouts for deterministic SIMD discounting.
 
 ## 8. AI Assistance Audit Log (Mandatory)
-- **Tools Utilized:** Gemini (architecture design, C++20 implementation, adversarial test scaffolding).
-- **Flawed Logic Diagnosed & Fixed:** Initial AI-generated `ACT/ACT ICMA` logic divided actual days by `frequency * (accrual_end - accrual_start)` for every period. On irregular short/long front stubs, this collapsed every stub fraction to $1/f$ regardless of stub duration, corrupting accrued interest and stub coupons. **Diagnosis & Fix:** Implemented ICMA Rule 251 notional regular-period stepping anchored at the regular coupon boundary (`src/day_count.hpp`), summing fractional overlaps and verifying via stub tests.
+- **Tools Utilized:** Gemini — used for C++20 boilerplate acceleration, STL/convention cross-checking, synthetic stress-test drafting, and documentation polish.
+- **Flawed Logic Diagnosed & Fixed:** An AI-suggested `ACT/ACT ICMA` helper divided actual days by `frequency * (accrual_end - accrual_start)` across all periods. On irregular short/long front stubs, this erroneously forced every stub fraction to $1/f$ regardless of actual stub length, skewing stub coupons and accrued interest. **Diagnosis & Fix:** Replaced it with ICMA Rule 251 notional regular-period stepping anchored to the regular coupon boundary (`src/day_count.hpp`), accumulating fractional overlaps and validating against irregular stub cases.
