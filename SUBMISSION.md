@@ -1,8 +1,8 @@
 **Submission Header:** Problem 1 — High-Precision Bond Pricing Engine  
 **Candidate Name:** Abhijeet Dubey  
-**Institution & Roll Identifier:** VIT Bhopal | [ROLL_NUMBER]  
-**GitHub Repository Link:** [GITHUB_REPO_URL]  
-**Target Commit Hash:** [COMMIT_SHA]  
+**Institution & Roll Identifier:** VIT Bhopal | 23BAI11308  
+**GitHub Repository Link:** [[GITHUB_REPO_URL](https://github.com/abhijeet-code/yubi-challenge-ps1.git)]  
+**Target Commit Hash:** baee96458870732304382aabc05bb6cb858010fc 
 
 ## 1. Problem Definition
 Institutional fixed-income platforms require deterministic, high-throughput valuation across heterogeneous debt instruments without floating-point drift or convention ambiguity. Standard pricing stacks often trade bit-level reproducibility for scripting convenience or mishandle irregular market conventions. This engine solves dynamic valuation of complex bond term sheets against live yield curves—enforcing exact day-count and roll rules, computing analytical risk sensitivities, and quantifying primary-market price elasticity of demand under concurrent workloads.
@@ -39,12 +39,12 @@ A zero-setup CLI (`src/main.cpp`) accepting custom CSV datasets, settlement date
 **Targeted Edge Cases:** Feb 29 EOM rolls, cross-leap ISDA splits, ICMA Rule 251 stubs, zero-coupons, step-ups, callable YTW, and 2,000 adversarial randomized bonds checked for zero NaN/Inf.
 
 ## 6. Empirical Benchmarks & Performance Metrics
-*Environment: [CPU_MODEL / CORES / OS], compiled with `g++ -O3 -std=c++20 -fno-fast-math -ffp-contract=off`. Baseline: 100,000 deterministically seeded multi-convention bonds (1–30Y tenors, 0/1/2/4x frequencies, 6 day-counts, log-linear zero curve).*
+*Environment: Intel Core i3-N305 / 8 Logical Cores / Windows 11 (MinGW-w64 `g++ -O3 -std=c++20 -fno-fast-math -ffp-contract=off`). Baseline: 100,000 deterministically seeded multi-convention bonds (1–30Y tenors, 0/1/2/4x frequencies, 6 day-counts, log-linear zero curve).*
 
 | Threads | Total (ms) | Throughput (bonds/s) | p50 (ns) | p99 (ns) | Parity |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| 1 | `[1T_MS]` | `[1T_TPS]` | `[1T_P50]` | `[1T_P99]` | Baseline |
-| `[N]` | `[NT_MS]` | `[NT_TPS]` | `[NT_P50]` | `[NT_P99]` | **PASS (`[SPEEDUP]x`)** |
+| 1 | 1287.94 | 77,643 | 8100 | 62300 | Baseline (`0x971abc764aa98d42`) |
+| 8 | 201.76 | 495,647 | 8100 | 60700 | **PASS (6.38x, Bit-Exact)** |
 
 ## 7. Trade-Off Analysis & Scalability Limits
 - **Determinism vs. SIMD:** Disabled `-ffast-math` and FMA contraction (`-ffp-contract=off`) for cross-architecture bit-exactness, sacrificing ~15–20% peak floating-point throughput for auditability.
